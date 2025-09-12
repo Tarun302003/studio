@@ -7,16 +7,28 @@ import PreviewPanel from '@/components/preview/PreviewPanel';
 import { Skeleton } from '@/components/ui/skeleton';
 import UserSwitcher from '@/components/UserSwitcher';
 import { ThemeToggle } from '@/components/ThemeToggle';
-import { PanelLeft, Eye } from 'lucide-react';
+import { PanelLeft, Eye, Send } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { useToast } from '@/hooks/use-toast';
 
 export default function Home() {
   const [userId, setUserId] = useState('user1');
   const { portfolio, loading, updatePortfolio } = usePortfolio(userId);
   const [mobileView, setMobileView] = useState('editor'); // 'editor' or 'preview'
+  const { toast } = useToast();
 
   const handleUpdate = (data: any) => {
     updatePortfolio(data);
+  };
+
+  const handleSendPreview = () => {
+    // In a real app, you'd generate a unique preview link.
+    // For this prototype, we'll just copy the current URL and show a toast.
+    navigator.clipboard.writeText(window.location.href);
+    toast({
+      title: "Preview Link Copied!",
+      description: "A shareable link to your portfolio has been copied to your clipboard.",
+    });
   };
 
   const MainContent = () => {
@@ -93,6 +105,10 @@ export default function Home() {
           
           <div className="flex flex-1 items-center justify-end space-x-2">
             <UserSwitcher currentUserId={userId} onUserChange={setUserId} />
+            <Button variant="outline" size="sm" onClick={handleSendPreview}>
+              <Send className="h-4 w-4 mr-2" />
+              Send Preview
+            </Button>
             <ThemeToggle />
           </div>
         </div>
